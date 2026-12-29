@@ -8,6 +8,13 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   # ── Code Quality & Linting ──────────────────────────────────────────
   lint:
@@ -28,8 +35,7 @@ jobs:
           pip install ruff
 
       - name: Run Ruff Lint Check
-        run: |
-          ruff check .
+        run: ruff check .
 
   # ── Unit Test Matrix (Linux, Windows, macOS) ──────────────────────
   test:
@@ -40,7 +46,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-        python-version: ['3.10', '3.11', '3.12']
+        python-version: ['3.10', '3.11', '3.12', '3.13']
 
     steps:
       - name: Checkout Code
@@ -54,13 +60,12 @@ jobs:
       - name: Install Dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install .[dev]
+          pip install ".[dev]"
 
       - name: Run Pytest Unit Tests
-        run: |
-          python -m pytest
+        run: python -m pytest
 
-  # ── Executable Build Verification Matrix ──────────────────────────
+  # ── Executable & Package Build Verification Matrix ────────────────
   build-check:
     name: Verify Build (${{ matrix.os }})
     needs: test
@@ -86,15 +91,17 @@ jobs:
 
       - name: Verify Executable Build (Linux/macOS)
         if: runner.os != 'Windows'
+        shell: bash
         run: |
-          pyinstaller --onefile --name dockdash --collect-all textual --collect-all tree_sitter_languages --add-data "dockdash/styles.tcss:dockdash" dockdash/app.py
+          pyinstaller --onefile --name contui --collect-all textual --add-data "contui/styles.tcss:contui" contui/app.py
+          test -s dist/contui
 
       - name: Verify Executable Build (Windows)
         if: runner.os == 'Windows'
         shell: powershell
         run: |
-          pyinstaller --onefile --name dockdash --collect-all textual --collect-all tree_sitter_languages --add-data "dockdash/styles.tcss;dockdash" dockdash/app.py
+          pyinstaller --onefile --name contui --collect-all textual --add-data "contui/styles.tcss;contui" contui/app.py
+          if (-not (Test-Path dist/contui.exe)) { throw "dist/contui.exe was not built" }
 
       - name: Verify Python Package Build
-        run: |
-          python -m build
+        run: python -m build

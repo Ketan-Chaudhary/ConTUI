@@ -1,6 +1,6 @@
 """Unit tests for DockerClient formatting and utilities."""
 
-from dockdash.docker_client import DockerClient, DockerClientError
+from contui.docker_client import DockerClient, DockerClientError
 
 
 def test_format_bytes():

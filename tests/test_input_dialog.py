@@ -5,13 +5,13 @@ from __future__ import annotations
 import pytest
 from textual.widgets import Input, Label
 
-from dockdash.app import DockerDashApp
-from dockdash.modals.input_dialog import InputDialog, MultiInputDialog
+from contui.app import ConTUIApp
+from contui.modals.input_dialog import InputDialog, MultiInputDialog
 
 
 @pytest.mark.asyncio
 async def test_input_dialog_required_validation():
-    app = DockerDashApp()
+    app = ConTUIApp()
     app._connected = True
     async with app.run_test(size=(100, 30)) as pilot:
         dialog = InputDialog(
@@ -50,7 +50,7 @@ async def test_input_dialog_required_validation():
 
 @pytest.mark.asyncio
 async def test_input_dialog_custom_validator():
-    app = DockerDashApp()
+    app = ConTUIApp()
     app._connected = True
 
     def no_spaces(val: str) -> str | None:
@@ -82,7 +82,7 @@ async def test_input_dialog_custom_validator():
 
 @pytest.mark.asyncio
 async def test_multi_input_dialog_required_validation():
-    app = DockerDashApp()
+    app = ConTUIApp()
     app._connected = True
     async with app.run_test(size=(100, 30)) as pilot:
         dialog = MultiInputDialog(

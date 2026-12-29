@@ -7,19 +7,19 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from textual.widgets import Input
 
-from dockdash.app import DockerDashApp
-from dockdash.modals.container_create import ContainerCreateDialog
-from dockdash.modals.dockerfile_editor import DockerfileEditorDialog
-from dockdash.screens.containers import ContainersTab
-from dockdash.screens.images import ImagesTab
-from dockdash.screens.networks import NetworksTab
-from dockdash.screens.volumes import VolumesTab
+from contui.app import ConTUIApp
+from contui.modals.container_create import ContainerCreateDialog
+from contui.modals.dockerfile_editor import DockerfileEditorDialog
+from contui.screens.containers import ContainersTab
+from contui.screens.images import ImagesTab
+from contui.screens.networks import NetworksTab
+from contui.screens.volumes import VolumesTab
 
 
 @pytest.mark.asyncio
 async def test_container_create_validation_flows():
     """Verify ContainerCreateDialog highlights invalid fields and blocks submission."""
-    app = DockerDashApp()
+    app = ConTUIApp()
     app._connected = True
     async with app.run_test(size=(120, 40)) as pilot:
         dialog = ContainerCreateDialog()
@@ -118,7 +118,7 @@ async def test_container_create_port_conflict_validation():
     }
     mock_docker.client.containers.list.return_value = [mock_container]
 
-    app = DockerDashApp()
+    app = ConTUIApp()
     app._connected = True
     async with app.run_test(size=(120, 40)) as pilot:
         dialog = ContainerCreateDialog(
@@ -158,7 +158,7 @@ async def test_container_create_port_conflict_validation():
 @pytest.mark.asyncio
 async def test_dockerfile_editor_validation_flows(tmp_path):
     """Verify DockerfileEditorDialog validates path, content, and tag format."""
-    app = DockerDashApp()
+    app = ConTUIApp()
     app._connected = True
     async with app.run_test(size=(120, 40)) as pilot:
         editor = DockerfileEditorDialog(content="FROM alpine:latest\nCMD ['sh']")

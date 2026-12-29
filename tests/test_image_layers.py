@@ -4,14 +4,14 @@ from __future__ import annotations
 
 import pytest
 
-from dockdash.app import DockerDashApp
-from dockdash.modals.image_layers import (
+from contui.app import ConTUIApp
+from contui.modals.image_layers import (
     ImageLayersDialog,
     clean_command,
     format_size,
     make_proportion_bar,
 )
-from dockdash.screens.images import ImagesTab
+from contui.screens.images import ImagesTab
 
 
 def test_clean_command_variations():
@@ -78,7 +78,7 @@ async def test_image_layers_dialog_interactions():
         },
     ]
 
-    app = DockerDashApp()
+    app = ConTUIApp()
     app._connected = True
     async with app.run_test(size=(120, 36)) as pilot:
         await pilot.pause()
@@ -117,7 +117,7 @@ async def test_image_layers_dialog_interactions():
 @pytest.mark.asyncio
 async def test_images_tab_l_key_triggers_layers_modal(monkeypatch):
     """Verify pressing 'l' on ImagesTab queries image_history and opens ImageLayersDialog."""
-    app = DockerDashApp()
+    app = ConTUIApp()
     app._connected = True
     async with app.run_test(size=(120, 36)) as pilot:
         await pilot.pause()
@@ -152,7 +152,7 @@ async def test_images_tab_l_key_triggers_layers_modal(monkeypatch):
 @pytest.mark.asyncio
 async def test_image_dangling_and_unused_filter(monkeypatch):
     """Verify cycling filter mode via 'u' on ImagesTab."""
-    app = DockerDashApp()
+    app = ConTUIApp()
     app._connected = True
     async with app.run_test(size=(120, 36)) as pilot:
         await pilot.pause()

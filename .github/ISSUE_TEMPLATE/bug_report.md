@@ -1,5 +1,5 @@
 name: Bug Report
-description: Create a report to help us fix a bug or unexpected behavior in DockDash
+description: Create a report to help us fix a bug or unexpected behavior in ConTUI
 title: '[BUG]: '
 labels: ['bug']
 body:
@@ -16,7 +16,7 @@ body:
       label: Steps to Reproduce
       description: Steps to reproduce the behavior.
       placeholder: |
-        1. Open DockDash
+        1. Open ConTUI
         2. Press 'l' on container
         3. See error...
     validations:

@@ -1,5 +1,5 @@
 name: Feature Request
-description: Suggest an idea or enhancement for DockDash
+description: Suggest an idea or enhancement for ConTUI
 title: '[FEAT]: '
 labels: ['enhancement']
 body:

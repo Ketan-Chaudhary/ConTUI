@@ -6,26 +6,62 @@ on:
       - 'v*'
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  # ── Build Native Binaries Matrix ───────────────────────────────────
+  # ── Gate Releases on Lint & Tests ─────────────────────────────────
+  verify:
+    name: Verify Release (Lint & Tests)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install ".[dev]"
+
+      - name: Run Ruff Lint Check
+        run: ruff check .
+
+      - name: Run Pytest Unit Tests
+        run: python -m pytest
+
+      - name: Verify Tag Matches Package Version
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          PKG_VER="$(python -c 'import contui; print(contui.__version__)')"
+          if [ "$TAG" != "v${PKG_VER}" ]; then
+            echo "Tag '$TAG' does not match contui.__version__ ('v${PKG_VER}')" >&2
+            exit 1
+          fi
+
+  # ── Build Native Binaries Matrix ──────────────────────────────────
   build-matrix:
     name: Build Native Binary (${{ matrix.os }})
+    needs: verify
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - os: ubuntu-latest
-            asset_name: dockdash-linux-x86_64
-            archive_ext: tar.gz
+            asset_name: contui-linux-x86_64
           - os: windows-latest
-            asset_name: dockdash-windows-amd64
-            archive_ext: zip
+            asset_name: contui-windows-amd64
           - os: macos-latest
-            asset_name: dockdash-macos-arm64
-            archive_ext: tar.gz
+            asset_name: contui-macos-arm64
 
     steps:
       - name: Checkout Code
@@ -37,42 +73,39 @@ jobs:
           python-version: '3.11'
 
       - name: Extract Version Tag
-        id: tag
         shell: bash
-        run: |
-          TAG="${GITHUB_REF#refs/tags/}"
-          echo "TAG_NAME=$TAG" >> $GITHUB_ENV
+        run: echo "TAG_NAME=${GITHUB_REF_NAME}" >> "$GITHUB_ENV"
 
       - name: Install Dependencies & PyInstaller
         run: |
           python -m pip install --upgrade pip
-          pip install . build PyInstaller
+          pip install . PyInstaller
 
-      # Build Native Executable on Linux/macOS
       - name: Build Executable (Linux/macOS)
         if: runner.os != 'Windows'
+        shell: bash
         run: |
-          pyinstaller --onefile --name dockdash --collect-all textual --collect-all tree_sitter_languages --add-data "dockdash/styles.tcss:dockdash" dockdash/app.py
-          tar -czvf "dist/${{ matrix.asset_name }}-${{ env.TAG_NAME }}.tar.gz" -C dist dockdash
+          pyinstaller --onefile --name contui --collect-all textual --add-data "contui/styles.tcss:contui" contui/app.py
+          tar -czvf "dist/${{ matrix.asset_name }}-${{ env.TAG_NAME }}.tar.gz" -C dist contui
 
-      # Build Native Executable on Windows (.exe)
       - name: Build Executable (Windows)
         if: runner.os == 'Windows'
         shell: powershell
         run: |
-          pyinstaller --onefile --name dockdash --collect-all textual --collect-all tree_sitter_languages --add-data "dockdash/styles.tcss;dockdash" dockdash/app.py
-          Compress-Archive -Path dist/dockdash.exe -DestinationPath "dist/${{ matrix.asset_name }}-${{ env.TAG_NAME }}.zip"
+          pyinstaller --onefile --name contui --collect-all textual --add-data "contui/styles.tcss;contui" contui/app.py
+          Compress-Archive -Path dist/contui.exe -DestinationPath "dist/${{ matrix.asset_name }}-${{ env.TAG_NAME }}.zip" -Force
 
-      # Upload Native Binary Artifact
       - name: Upload Native Binary Artifact
         uses: actions/upload-artifact@v7
         with:
           name: binary-${{ matrix.asset_name }}
-          path: dist/*-${{ env.TAG_NAME }}.*
+          path: dist/${{ matrix.asset_name }}-${{ env.TAG_NAME }}.*
+          if-no-files-found: error
 
-  # ── Build Universal Python Wheels & Source ─────────────────────────
+  # ── Build Universal Python Wheels & Source ────────────────────────
   build-packages:
     name: Build Python Wheels & Source
+    needs: verify
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
@@ -89,20 +122,22 @@ jobs:
           pip install build
 
       - name: Build Wheel & Source Tarball
-        run: |
-          python -m build
+        run: python -m build
 
       - name: Upload Python Package Artifacts
         uses: actions/upload-artifact@v7
         with:
           name: python-packages
           path: dist/*
+          if-no-files-found: error
 
-  # ── Publish Official GitHub Release ────────────────────────────────
+  # ── Publish Official GitHub Release ───────────────────────────────
   publish-release:
     name: Publish Official GitHub Release
     needs: [build-matrix, build-packages]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -113,17 +148,24 @@ jobs:
           path: release-assets
           merge-multiple: true
 
-      - name: Extract Tag Name
+      - name: Generate SHA-256 Checksums
+        shell: bash
         run: |
-          TAG="${GITHUB_REF#refs/tags/}"
-          echo "TAG_NAME=$TAG" >> $GITHUB_ENV
+          cd release-assets
+          sha256sum -- * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Extract Tag Name
+        shell: bash
+        run: echo "TAG_NAME=${GITHUB_REF_NAME}" >> "$GITHUB_ENV"
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.TAG_NAME }}
-          name: "DockDash ${{ env.TAG_NAME }}"
+          name: "ConTUI ${{ env.TAG_NAME }}"
           generate_release_notes: true
+          fail_on_unmatched_files: true
           files: |
             release-assets/*
         env:

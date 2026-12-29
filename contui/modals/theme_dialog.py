@@ -8,7 +8,7 @@ from textual.screen import ModalScreen
 from textual.widgets import Button, OptionList, Static
 from textual.widgets.option_list import Option
 
-from dockdash.themes import AVAILABLE_THEMES, save_theme
+from contui.themes import AVAILABLE_THEMES, save_theme
 
 
 class ThemeDialog(ModalScreen[str | None]):

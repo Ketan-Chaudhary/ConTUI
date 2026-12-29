@@ -1,4 +1,4 @@
-"""Containers management tab — core view of DockDash."""
+"""Containers management tab — core view of ConTUI."""
 
 from __future__ import annotations
 
@@ -14,16 +14,16 @@ from textual.binding import Binding
 from textual.containers import Horizontal, Vertical
 from textual.widgets import DataTable, Static
 
-from dockdash.docker_client import DockerClient, DockerClientError
-from dockdash.modals.confirm_dialog import ConfirmDialog
-from dockdash.modals.container_create import ContainerCreateDialog
-from dockdash.modals.input_dialog import InputDialog
-from dockdash.modals.inspect_dialog import InspectDialog
-from dockdash.modals.shell_picker import ShellPickerDialog
-from dockdash.widgets.container_detail import ContainerDetail
-from dockdash.widgets.log_viewer import LogViewerScreen
-from dockdash.widgets.search_bar import SearchBar
-from dockdash.widgets.stats_display import StatsDisplay
+from contui.docker_client import DockerClient, DockerClientError
+from contui.modals.confirm_dialog import ConfirmDialog
+from contui.modals.container_create import ContainerCreateDialog
+from contui.modals.input_dialog import InputDialog
+from contui.modals.inspect_dialog import InspectDialog
+from contui.modals.shell_picker import ShellPickerDialog
+from contui.widgets.container_detail import ContainerDetail
+from contui.widgets.log_viewer import LogViewerScreen
+from contui.widgets.search_bar import SearchBar
+from contui.widgets.stats_display import StatsDisplay
 
 
 class ContainersTab(Vertical):
@@ -553,7 +553,7 @@ class ContainersTab(Vertical):
         try:
             user_msg = f" (as user '{user}')" if user else ""
             print(f"\n── Attaching to container '{name}'{user_msg} ──")
-            print("── Type 'exit' to return to DockDash ──\n")
+            print("── Type 'exit' to return to ConTUI ──\n")
             exec_args = ["docker", "exec", "-it"]
             if user:
                 exec_args.extend(["-u", user])
@@ -573,8 +573,8 @@ class ContainersTab(Vertical):
             # If the command failed immediately (e.g. invalid executable, exec failed, daemon error),
             # give user time to read the error message on terminal before restoring TUI
             if exit_code not in (0, 130) and duration < 2.0:
-                print(f"\n[DockDash] Terminal command exited with code {exit_code}.")
-                print("── Press Enter to return to DockDash ──")
+                print(f"\n[ConTUI] Terminal command exited with code {exit_code}.")
+                print("── Press Enter to return to ConTUI ──")
                 try:
                     input()
                 except (EOFError, KeyboardInterrupt):
@@ -583,7 +583,7 @@ class ContainersTab(Vertical):
         except FileNotFoundError:
             error_msg = "Error: 'docker' command not found in PATH"
             print(f"\n{error_msg}")
-            print("── Press Enter to return to DockDash ──")
+            print("── Press Enter to return to ConTUI ──")
             try:
                 input()
             except (EOFError, KeyboardInterrupt):
@@ -591,7 +591,7 @@ class ContainersTab(Vertical):
         except Exception as e:
             error_msg = f"Error: {e}"
             print(f"\n{error_msg}")
-            print("── Press Enter to return to DockDash ──")
+            print("── Press Enter to return to ConTUI ──")
             try:
                 input()
             except (EOFError, KeyboardInterrupt):
@@ -600,7 +600,7 @@ class ContainersTab(Vertical):
             if driver is not None:
                 driver.start_application_mode()
 
-        # Display notification in DockDash UI
+        # Display notification in ConTUI UI
         if error_msg:
             self.notify(error_msg, severity="error", timeout=6)
         elif exit_code not in (0, 130) and duration < 2.0:

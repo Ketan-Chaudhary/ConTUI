@@ -3,7 +3,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from dockdash.modals.container_create import (
+from contui.modals.container_create import (
     ContainerCreateDialog,
     check_port_conflicts,
     is_host_port_in_use,
@@ -183,7 +183,7 @@ def test_check_port_conflicts_running_container():
 def test_check_port_conflicts_local_host_socket(monkeypatch):
     # Mock is_host_port_in_use to return True for 8080
     monkeypatch.setattr(
-        "dockdash.modals.container_create.is_host_port_in_use",
+        "contui.modals.container_create.is_host_port_in_use",
         lambda ip, port, proto: port == 8080,
     )
     ports = {"80/tcp": 8080}

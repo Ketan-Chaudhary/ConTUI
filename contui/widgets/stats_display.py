@@ -6,7 +6,7 @@ from textual.app import ComposeResult
 from textual.containers import Vertical
 from textual.widgets import Static
 
-from dockdash.docker_client import DockerClient
+from contui.docker_client import DockerClient
 
 
 def _bar(percent: float, width: int = 30, color: str = "#58a6ff") -> str:

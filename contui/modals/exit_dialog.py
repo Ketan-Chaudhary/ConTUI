@@ -12,7 +12,7 @@ class ExitDialog(ModalScreen[str]):
     """Dialog shown when user attempts to exit the application.
 
     Offers:
-    1. Quit DockDash [Q]
+    1. Quit ConTUI [Q]
     2. Theme Settings [S]
 
     Press Escape to close the dialog and resume.
@@ -27,10 +27,10 @@ class ExitDialog(ModalScreen[str]):
 
     def compose(self) -> ComposeResult:
         with Vertical(classes="modal-dialog exit-dialog"):
-            yield Static("⟨ EXIT DOCKDASH ⟩", classes="modal-title")
+            yield Static("⟨ EXIT CONTUI ⟩", classes="modal-title")
             with Vertical(classes="exit-buttons"):
                 yield Button(
-                    "Quit DockDash [Q]",
+                    "Quit ConTUI [Q]",
                     id="quit-btn",
                     variant="error",
                 )

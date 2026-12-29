@@ -1,22 +1,22 @@
-"""Unit tests for DockerDashApp TUI navigation, ComposeTab, and screens."""
+"""Unit tests for ConTUIApp TUI navigation, ComposeTab, and screens."""
 
 import pytest
 
-from dockdash.app import DockerDashApp
+from contui.app import ConTUIApp
 
 
 @pytest.mark.asyncio
 async def test_app_launch_and_title():
-    app = DockerDashApp()
+    app = ConTUIApp()
     async with app.run_test(size=(120, 40)) as pilot:
         await pilot.pause()
-        assert app.TITLE.startswith("DockDash")
+        assert app.TITLE.startswith("ConTUI")
         assert app.SUB_TITLE == "Docker Dashboard"
 
 
 @pytest.mark.asyncio
 async def test_help_modal():
-    app = DockerDashApp()
+    app = ConTUIApp()
     async with app.run_test(size=(120, 40)) as pilot:
         await pilot.pause()
         app.action_show_help()
@@ -30,7 +30,7 @@ async def test_help_modal():
 
 @pytest.mark.asyncio
 async def test_compose_tab_presence():
-    app = DockerDashApp()
+    app = ConTUIApp()
     # Force _connected = True to test DOM tab presence on headless CI runners (macOS, Windows, Linux)
     app._connected = True
     async with app.run_test(size=(120, 40)) as pilot:
@@ -44,7 +44,7 @@ async def test_container_selection_matches_cursor_row_key():
     from textual.app import App
     from textual.widgets import DataTable
 
-    from dockdash.screens.containers import ContainersTab
+    from contui.screens.containers import ContainersTab
 
     class TestApp(App):
         def compose(self):
@@ -82,8 +82,8 @@ async def test_image_search_enter_and_escape():
     from textual.app import App
     from textual.widgets import DataTable, Input
 
-    from dockdash.screens.images import ImagesTab
-    from dockdash.widgets.search_bar import SearchBar
+    from contui.screens.images import ImagesTab
+    from contui.widgets.search_bar import SearchBar
 
     class TestApp(App):
         def compose(self):
@@ -135,7 +135,7 @@ async def test_footer_tab_and_actions_bar_visibility():
     """Verify that active tab title, footer keys, and actions bar are visible and on-screen."""
     from textual.widgets import Footer
 
-    app = DockerDashApp()
+    app = ConTUIApp()
     app._connected = True
     async with app.run_test(size=(120, 30)) as pilot:
         await pilot.pause()
@@ -162,7 +162,7 @@ async def test_tab_titles_have_number_notations():
     """Verify that all tabs display the expected name and number notation (1-6)."""
     from textual.widgets import Tab
 
-    app = DockerDashApp()
+    app = ConTUIApp()
     app._connected = True
     async with app.run_test(size=(120, 30)) as pilot:
         await pilot.pause()
@@ -181,7 +181,7 @@ async def test_tab_titles_have_number_notations():
 @pytest.mark.asyncio
 async def test_exit_dialog_cancel():
     """Verify that action_quit shows ExitDialog and Escape cancels."""
-    app = DockerDashApp()
+    app = ConTUIApp()
     async with app.run_test(size=(120, 30)) as pilot:
         await pilot.pause()
         app.action_quit()
@@ -197,7 +197,7 @@ async def test_exit_dialog_cancel():
 @pytest.mark.asyncio
 async def test_exit_dialog_opens_theme_settings():
     """Verify that pressing 's' in ExitDialog transitions to ThemeDialog."""
-    app = DockerDashApp()
+    app = ConTUIApp()
     async with app.run_test(size=(120, 30)) as pilot:
         await pilot.pause()
         app.action_quit()
@@ -218,9 +218,9 @@ async def test_exit_dialog_opens_theme_settings():
 @pytest.mark.asyncio
 async def test_theme_dialog_reverts_on_cancel():
     """Verify that cancelling ThemeDialog reverts the previewed theme."""
-    from dockdash.modals.theme_dialog import ThemeDialog
+    from contui.modals.theme_dialog import ThemeDialog
 
-    app = DockerDashApp()
+    app = ConTUIApp()
     async with app.run_test(size=(120, 30)) as pilot:
         await pilot.pause()
         orig_theme = app.theme
@@ -244,14 +244,14 @@ async def test_theme_dialog_reverts_on_cancel():
 @pytest.mark.asyncio
 async def test_theme_dialog_apply_saves(monkeypatch, tmp_path):
     """Verify that pressing Enter on ThemeDialog saves and applies the theme."""
-    import dockdash.themes as themes_mod
-    from dockdash.modals.theme_dialog import ThemeDialog
+    import contui.themes as themes_mod
+    from contui.modals.theme_dialog import ThemeDialog
 
     fake_config = tmp_path / "config.json"
     monkeypatch.setattr(themes_mod, "CONFIG_FILE", fake_config)
     monkeypatch.setattr(themes_mod, "CONFIG_DIR", tmp_path)
 
-    app = DockerDashApp()
+    app = ConTUIApp()
     async with app.run_test(size=(120, 30)) as pilot:
         await pilot.pause()
 
@@ -274,7 +274,7 @@ async def test_theme_dialog_apply_saves(monkeypatch, tmp_path):
 
 def test_theme_fallback_and_config(monkeypatch, tmp_path):
     """Test get_saved_theme and save_theme behavior with fallbacks."""
-    import dockdash.themes as themes_mod
+    import contui.themes as themes_mod
 
     fake_config = tmp_path / "config.json"
     monkeypatch.setattr(themes_mod, "CONFIG_FILE", fake_config)
@@ -295,7 +295,7 @@ def test_theme_fallback_and_config(monkeypatch, tmp_path):
 @pytest.mark.asyncio
 async def test_command_palette_quit_quits_directly():
     """Verify that selecting Quit from command palette exits directly without modal."""
-    app = DockerDashApp()
+    app = ConTUIApp()
     async with app.run_test(size=(120, 30)) as pilot:
         await pilot.pause()
         commands = list(app.get_system_commands(app.screen))
@@ -308,7 +308,7 @@ async def test_command_palette_quit_quits_directly():
 @pytest.mark.asyncio
 async def test_command_palette_theme_routes_to_dialog():
     """Verify that Theme command in palette routes to action_open_themes."""
-    app = DockerDashApp()
+    app = ConTUIApp()
     async with app.run_test(size=(120, 30)) as pilot:
         await pilot.pause()
         commands = list(app.get_system_commands(app.screen))
@@ -317,7 +317,7 @@ async def test_command_palette_theme_routes_to_dialog():
 @pytest.mark.asyncio
 async def test_action_refresh_key_and_action():
     """Verify that pressing 'r' and action_refresh run cleanly without worker errors."""
-    app = DockerDashApp()
+    app = ConTUIApp()
     async with app.run_test(size=(120, 30)) as pilot:
         await pilot.pause()
         # Trigger manual refresh via keybinding 'r'

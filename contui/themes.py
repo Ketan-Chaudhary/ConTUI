@@ -1,4 +1,4 @@
-"""Color templates and theme management for DockDash.
+"""Color templates and theme management for ConTUI.
 
 Provides curated visual themes, persistent configuration, and theme registration.
 """
@@ -15,7 +15,7 @@ from textual.theme import Theme
 if TYPE_CHECKING:
     from textual.app import App
 
-CONFIG_DIR = Path.home() / ".config" / "dockdash"
+CONFIG_DIR = Path.home() / ".config" / "contui"
 CONFIG_FILE = CONFIG_DIR / "config.json"
 DEFAULT_THEME = "cyber-slate"
 

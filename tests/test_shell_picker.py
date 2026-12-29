@@ -7,9 +7,9 @@ import subprocess
 import pytest
 from textual.widgets import Input, Label
 
-from dockdash.app import DockerDashApp
-from dockdash.modals.shell_picker import ShellPickerDialog
-from dockdash.screens.containers import ContainersTab
+from contui.app import ConTUIApp
+from contui.modals.shell_picker import ShellPickerDialog
+from contui.screens.containers import ContainersTab
 
 
 def test_shell_picker_options():
@@ -30,7 +30,7 @@ async def test_shell_picker_interactions():
         "name": "test-box",
         "image": "alpine:latest",
     }
-    app = DockerDashApp()
+    app = ConTUIApp()
     app._connected = True
     async with app.run_test(size=(120, 36)) as pilot:
         await pilot.pause()
@@ -68,7 +68,7 @@ async def test_shell_picker_validation_errors():
         "name": "test-box",
         "image": "alpine:latest",
     }
-    app = DockerDashApp()
+    app = ConTUIApp()
     app._connected = True
     async with app.run_test(size=(120, 36)) as pilot:
         await pilot.pause()
@@ -117,7 +117,7 @@ async def test_shell_picker_validation_errors():
 @pytest.mark.asyncio
 async def test_containers_tab_user_not_found_precheck(monkeypatch):
     """Verify that if user does not exist in container, attach aborts with error notification."""
-    app = DockerDashApp()
+    app = ConTUIApp()
     app._connected = True
     async with app.run_test(size=(120, 36)) as pilot:
         await pilot.pause()
@@ -164,7 +164,7 @@ async def test_containers_tab_user_not_found_precheck(monkeypatch):
 @pytest.mark.asyncio
 async def test_containers_tab_t_key_opens_shell_picker(monkeypatch):
     """Verify pressing 't' on running container pushes ShellPickerDialog."""
-    app = DockerDashApp()
+    app = ConTUIApp()
     app._connected = True
     async with app.run_test(size=(120, 36)) as pilot:
         await pilot.pause()
@@ -196,7 +196,7 @@ async def test_containers_tab_t_key_opens_shell_picker(monkeypatch):
 @pytest.mark.asyncio
 async def test_containers_tab_custom_command_not_found_precheck(monkeypatch):
     """Verify that if custom command does not exist in container, attach aborts with error notification."""
-    app = DockerDashApp()
+    app = ConTUIApp()
     app._connected = True
     async with app.run_test(size=(120, 36)) as pilot:
         await pilot.pause()

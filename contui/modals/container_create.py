@@ -18,7 +18,7 @@ from textual.widgets import (
     Static,
 )
 
-from dockdash.docker_client import DockerClient
+from contui.docker_client import DockerClient
 
 RESTART_POLICIES = [
     ("No restart", "no"),

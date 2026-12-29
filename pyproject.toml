@@ -1,24 +1,24 @@
 [build-system]
-requires = ["setuptools>=68.0", "wheel"]
+requires = ["setuptools>=77.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "dockdash"
-version = "0.1.6"
+name = "contui"
+version = "1.0.0"
 description = "A powerful Docker management dashboard for the terminal"
 readme = "README.md"
 requires-python = ">=3.10"
-license = {text = "MIT"}
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     {name = "Ketan Chaudhary"},
 ]
 keywords = ["docker", "tui", "terminal", "dashboard", "containers"]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 5 - Production/Stable",
     "Environment :: Console",
     "Intended Audience :: Developers",
     "Intended Audience :: System Administrators",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
@@ -43,10 +43,10 @@ dev = [
 ]
 
 [project.scripts]
-dockdash = "dockdash.app:main"
+contui = "contui.app:main"
 
 [tool.setuptools.packages.find]
-include = ["dockdash*"]
+include = ["contui*"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

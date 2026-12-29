@@ -1,4 +1,4 @@
-"""Docker Engine client wrapper for DockDash.
+"""Docker Engine client wrapper for ConTUI.
 
 Provides a clean async-friendly interface to the Docker SDK,
 with error handling and connection management.

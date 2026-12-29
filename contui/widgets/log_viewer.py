@@ -16,7 +16,7 @@ from textual.widgets import Input, RichLog, Static
 from textual.worker import get_current_worker
 
 if TYPE_CHECKING:
-    from dockdash.docker_client import DockerClient
+    from contui.docker_client import DockerClient
 
 
 class LogViewerScreen(ModalScreen[None]):

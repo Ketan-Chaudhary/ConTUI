@@ -10,11 +10,11 @@ from textual.binding import Binding
 from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.widgets import DataTable, Static
 
-from dockdash.docker_client import DockerClient, DockerClientError
-from dockdash.modals.confirm_dialog import ConfirmDialog
-from dockdash.modals.dockerfile_editor import DockerfileEditorDialog
-from dockdash.widgets.log_viewer import LogViewerScreen
-from dockdash.widgets.search_bar import SearchBar
+from contui.docker_client import DockerClient, DockerClientError
+from contui.modals.confirm_dialog import ConfirmDialog
+from contui.modals.dockerfile_editor import DockerfileEditorDialog
+from contui.widgets.log_viewer import LogViewerScreen
+from contui.widgets.search_bar import SearchBar
 
 
 class ComposeTab(Vertical):

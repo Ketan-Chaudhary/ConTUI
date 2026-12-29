@@ -1,4 +1,4 @@
-"""DockDash — Docker Dashboard for the Terminal.
+"""ConTUI — Docker Dashboard for the Terminal.
 
 Main application entry point. Assembles all tabs and manages
 the global lifecycle.
@@ -25,32 +25,32 @@ from textual.widgets import (
     TabPane,
 )
 
-from dockdash.docker_client import DockerClient
-from dockdash.modals.exit_dialog import ExitDialog
-from dockdash.modals.help_dialog import HelpDialog
-from dockdash.modals.theme_dialog import ThemeDialog
-from dockdash.screens.compose import ComposeTab
-from dockdash.screens.containers import ContainersTab
-from dockdash.screens.images import ImagesTab
-from dockdash.screens.networks import NetworksTab
-from dockdash.screens.system import SystemTab
-from dockdash.screens.volumes import VolumesTab
-from dockdash.themes import get_saved_theme, register_themes
+from contui.docker_client import DockerClient
+from contui.modals.exit_dialog import ExitDialog
+from contui.modals.help_dialog import HelpDialog
+from contui.modals.theme_dialog import ThemeDialog
+from contui.screens.compose import ComposeTab
+from contui.screens.containers import ContainersTab
+from contui.screens.images import ImagesTab
+from contui.screens.networks import NetworksTab
+from contui.screens.system import SystemTab
+from contui.screens.volumes import VolumesTab
+from contui.themes import get_saved_theme, register_themes
 
 if getattr(sys, "frozen", False):
     # PyInstaller bundle path
     base_dir = Path(getattr(sys, "_MEIPASS", Path(__file__).parent))
-    CSS_PATH = base_dir / "dockdash" / "styles.tcss"
+    CSS_PATH = base_dir / "contui" / "styles.tcss"
     if not CSS_PATH.exists():
         CSS_PATH = base_dir / "styles.tcss"
 else:
     CSS_PATH = Path(__file__).parent / "styles.tcss"
 
 
-class DockerDashApp(App):
-    """The main DockDash application."""
+class ConTUIApp(App):
+    """The main ConTUI application."""
 
-    TITLE = "DockDash"
+    TITLE = "ConTUI"
     SUB_TITLE = "Docker Dashboard"
     CSS_PATH = CSS_PATH
 
@@ -97,7 +97,7 @@ class DockerDashApp(App):
                     "Make sure Docker is installed and running:\n"
                     "  [#38bdf8 bold]sudo systemctl start docker[/]\n"
                     "  [#38bdf8 bold]sudo usermod -aG docker $USER[/]\n\n"
-                    "Then restart DockDash.",
+                    "Then restart ConTUI.",
                     classes="error-message",
                 )
         else:
@@ -243,7 +243,7 @@ class DockerDashApp(App):
 
     def action_search(self) -> None:
         """Forward search action to the active tab's SearchBar."""
-        from dockdash.widgets.search_bar import SearchBar
+        from contui.widgets.search_bar import SearchBar
         try:
             tabs = self.query_one("#main-tabs", TabbedContent)
             active_pane = tabs.query_one(f"#{tabs.active}")
@@ -325,11 +325,11 @@ class DockerDashApp(App):
         self.push_screen(ThemeDialog())
 
     def action_change_theme(self) -> None:
-        """Route command palette theme change to DockDash theme selector."""
+        """Route command palette theme change to ConTUI theme selector."""
         self.action_open_themes()
 
     def search_themes(self) -> None:
-        """Route command palette search_themes to DockDash theme selector."""
+        """Route command palette search_themes to ConTUI theme selector."""
         self.action_open_themes()
 
     def get_system_commands(self, screen: Screen) -> Iterable[SystemCommand]:
@@ -355,8 +355,8 @@ class DockerDashApp(App):
 
 
 def main() -> None:
-    """Entry point for the dockdash CLI."""
-    app = DockerDashApp()
+    """Entry point for the contui CLI."""
+    app = ConTUIApp()
     app.run()
 
 

@@ -8,7 +8,7 @@ import pytest
 from textual.app import App, ComposeResult
 from textual.widgets import Input, RichLog, Static
 
-from dockdash.widgets.log_viewer import LogViewerScreen
+from contui.widgets.log_viewer import LogViewerScreen
 
 
 class DummyLogApp(App[None]):

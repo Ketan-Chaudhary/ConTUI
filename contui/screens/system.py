@@ -7,8 +7,8 @@ from textual.binding import Binding
 from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.widgets import Button, Static
 
-from dockdash.docker_client import DockerClient, DockerClientError
-from dockdash.modals.confirm_dialog import ConfirmDialog
+from contui.docker_client import DockerClient, DockerClientError
+from contui.modals.confirm_dialog import ConfirmDialog
 
 
 def _kv(label: str, value: str, label_width: int = 22) -> str:
